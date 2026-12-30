@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lịch phỏng vấn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Lịch phỏng vấn</h1>
+    <p class="empty" th:if="${#lists.isEmpty(interviews)}">Chưa có lịch hẹn. Bạn đặt lịch từ thẻ ứng viên trong mục Đang chờ.</p>
+    <article class="item" th:each="i : ${interviews}">
+        <h3 th:text="|${i.application.candidate.fullName} · ${i.application.job.title}|"></h3>
+        <div>🕒 <b th:text="${#temporals.format(i.startsAt, 'HH:mm dd/MM/yyyy')}"></b></div>
+        <div th:text="|📍 ${i.place}|"></div>
+        <div class="muted" th:if="${!#strings.isEmpty(i.note)}" th:text="${i.note}"></div>
+        <div><span class="badge place" th:text="${i.response.label()}"></span></div>
+        <div>Kết quả: <span th:classappend="${i.application.status.badge()}" class="badge" th:text="${i.application.status.companyResponse()}"></span></div>
+        <div class="row actions" th:if="${i.application.status.name() == 'REVIEWING'}">
+            <form th:each="next : ${ {'ACCEPTED', 'REJECTED'} }" th:action="@{/employer/applications/{id}/status(id=${i.application.id})}" method="post">
+                <input type="hidden" name="status" th:value="${next}">
+                <button type="submit" th:classappend="${next == 'REJECTED'} ? 'danger'" th:text="${next == 'ACCEPTED' ? 'Nhận' : 'Từ chối'}"></button>
+            </form>
+        </div>
+    </article>
+</main>
+</body>
+</html>

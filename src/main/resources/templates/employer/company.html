@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thông tin công ty')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Hồ sơ công ty</h1>
+    <form class="card" th:action="@{/employer/company}" th:object="${form}" method="post">
+        <label>Tên công ty <input type="text" th:field="*{name}"></label>
+        <p class="error" th:errors="*{name}"></p>
+        <label>Địa chỉ <input type="text" th:field="*{address}"></label>
+        <p class="error" th:errors="*{address}"></p>
+        <label>Giới thiệu <textarea rows="5" th:field="*{description}"></textarea></label>
+        <p class="error" th:errors="*{description}"></p>
+        <label>Cơ sở vật chất <textarea rows="5" th:field="*{facilities}" placeholder="Văn phòng, trang thiết bị, chỗ để xe, căng tin..."></textarea></label>
+        <p class="error" th:errors="*{facilities}"></p>
+        <label>Công ty có gì cho nhân viên <textarea rows="5" th:field="*{benefits}" placeholder="Lương thưởng, bảo hiểm, đào tạo, du lịch..."></textarea></label>
+        <p class="error" th:errors="*{benefits}"></p>
+        <button type="submit">Lưu</button>
+    </form>
+
+    <h2>Ảnh công ty</h2>
+    <p th:if="${images == null}">Hãy lưu thông tin công ty trước, sau đó bạn thêm ảnh tại đây.</p>
+    <div th:if="${images != null}">
+        <p class="error" th:if="${imageError}" th:text="${imageError}"></p>
+        <div class="gallery">
+            <figure th:each="image : ${images}">
+                <img th:src="@{/company-images/{id}(id=${image.id})}" alt="Ảnh công ty">
+                <form th:action="@{/employer/company/images/{id}/delete(id=${image.id})}" method="post">
+                    <button type="submit">Xóa ảnh</button>
+                </form>
+            </figure>
+        </div>
+        <form class="card" th:action="@{/employer/company/images}" method="post" enctype="multipart/form-data">
+            <label>Chọn ảnh JPG/PNG (tối đa 8 ảnh, mỗi ảnh 5MB)
+                <input type="file" name="files" accept="image/jpeg,image/png" multiple required>
+            </label>
+            <button type="submit">Tải ảnh lên</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

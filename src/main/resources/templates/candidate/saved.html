@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Việc đã lưu')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Việc đã lưu</h1>
+    <p class="empty" th:if="${#lists.isEmpty(jobs)}">Bạn chưa lưu việc nào. Mở một tin rồi bấm Lưu tin.</p>
+    <article class="item" th:each="job : ${jobs}">
+        <h3><a th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}"></a></h3>
+        <div th:text="${job.company.name}"></div>
+        <span class="badge place" th:text="${job.location}"></span>
+    </article>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tổng quan')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1 th:text="${company.name}"></h1>
+    <div class="stats">
+        <a class="stat" th:href="@{/employer/jobs}"><b th:text="${openJobs}"></b><span>Bài đang mở</span></a>
+        <a class="stat" th:href="@{/employer/candidates/pending}"><b th:text="${waiting}"></b><span>Ứng viên đang chờ</span></a>
+        <a class="stat" th:href="@{/employer/candidates/accepted}"><b th:text="${accepted}"></b><span>Hồ sơ đã nhận</span></a>
+        <a class="stat" th:href="@{/employer/candidates/rejected}"><b th:text="${rejected}"></b><span>Hồ sơ đã bỏ qua</span></a>
+        <a class="stat" th:href="@{/employer/interviews}"><b th:text="${#lists.size(interviews)}"></b><span>Lịch phỏng vấn</span></a>
+        <a class="stat" th:href="@{/employer/questions}"><b th:text="${unanswered}"></b><span>Câu hỏi chưa trả lời</span></a>
+        <a class="stat" th:href="@{/employer/jobs}"><b th:text="${views}"></b><span>Lượt xem tin</span></a>
+    </div>
+    <p><a class="button" th:href="@{/employer/jobs/new}">Đăng bài tìm ứng viên</a></p>
+</main>
+</body>
+</html>

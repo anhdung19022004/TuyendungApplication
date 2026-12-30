@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tài khoản của tôi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Tài khoản của tôi</h1>
+    <p class="ok" th:if="${param.saved}">Đã lưu thông tin.</p>
+    <p class="ok" th:if="${param.changed}">Đã đổi mật khẩu.</p>
+    <p class="error" th:if="${param.invalid}">Họ tên hoặc số điện thoại không hợp lệ.</p>
+    <p class="error" th:if="${param.badPassword}">Mật khẩu mới từ 6 đến 50 ký tự và hai lần nhập phải giống nhau.</p>
+    <p class="error" th:if="${param.wrongPassword}">Mật khẩu hiện tại không đúng.</p>
+    <p class="error" th:if="${param.badImage}">Ảnh phải là JPG hoặc PNG, tối đa 5MB.</p>
+    <form class="card" th:action="@{/account/avatar}" method="post" enctype="multipart/form-data">
+        <div class="row">
+            <img class="avatar big" th:if="${user.avatarFile != null}" th:src="@{/avatars/{id}(id=${user.id})}" alt="Ảnh đại diện">
+            <span class="avatar big blank" th:if="${user.avatarFile == null}">👤</span>
+            <label th:text="${user.role.name() == 'EMPLOYER' ? 'Logo công ty (JPG/PNG)' : 'Ảnh đại diện (JPG/PNG)'}"></label>
+        </div>
+        <input type="file" name="file" accept="image/jpeg,image/png" required>
+        <button type="submit">Tải ảnh lên</button>
+    </form>
+
+    <h2>Thông tin cá nhân</h2>
+    <p class="muted" th:if="${user.role.name() == 'CANDIDATE'}">Công ty bạn ứng tuyển sẽ xem được các thông tin này.</p>
+    <form class="card" th:action="@{/account}" method="post">
+        <label>Email <input type="email" th:value="${user.email}" disabled></label>
+        <label>Họ tên <input type="text" name="fullName" th:value="${user.fullName}" maxlength="100" required></label>
+        <label>Số điện thoại <input type="text" name="phone" th:value="${user.phone}" maxlength="20"></label>
+        <th:block th:if="${user.role.name() == 'CANDIDATE'}">
+            <label>Ngày sinh <input type="date" name="birthDate" th:value="${user.birthDate}"></label>
+            <label>Giới tính
+                <select name="gender">
+                    <option value="">-- Chọn --</option>
+                    <option th:each="g : ${ {'Nam', 'Nữ', 'Khác'} }" th:value="${g}" th:text="${g}" th:selected="${g == user.gender}"></option>
+                </select>
+            </label>
+            <label>Nơi ở <input type="text" name="address" th:value="${user.address}" maxlength="255"></label>
+            <label>Học vấn <input type="text" name="education" th:value="${user.education}" maxlength="255" placeholder="Trường, chuyên ngành, năm tốt nghiệp"></label>
+            <label>Kinh nghiệm <textarea name="experience" rows="4" maxlength="2000" th:text="${user.experience}"></textarea></label>
+            <label>Giới thiệu bản thân <textarea name="about" rows="4" maxlength="2000" th:text="${user.about}"></textarea></label>
+        </th:block>
+        <button type="submit">Lưu thông tin</button>
+    </form>
+    <h2>Đổi mật khẩu</h2>
+    <form class="card" th:action="@{/account/password}" method="post">
+        <label>Mật khẩu hiện tại <input type="password" name="current" required></label>
+        <label>Mật khẩu mới <input type="password" name="password" minlength="6" maxlength="50" required></label>
+        <label>Nhập lại mật khẩu mới <input type="password" name="confirm" required></label>
+        <button type="submit">Đổi mật khẩu</button>
+    </form>
+</main>
+</body>
+</html>

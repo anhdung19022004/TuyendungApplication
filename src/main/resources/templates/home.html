@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tuyển dụng trực tuyến')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="wide">
+<div class="with-banners">
+<aside th:replace="~{fragments/banners :: left}"></aside>
+<div>
+    <header class="hero">
+        <h1>Tìm việc làm phù hợp với bạn</h1>
+    </header>
+    <form class="search" th:action="@{/jobs}" method="get">
+        <div class="row">
+            <select name="category">
+                <option value="">Tất cả vị trí</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}" th:selected="${c == category}"></option>
+            </select>
+            <select name="location">
+                <option value="">Tất cả khu vực</option>
+                <option th:each="x : ${regions}" th:value="${x}" th:text="${x}" th:selected="${x == location}"></option>
+            </select>
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="Tên việc hoặc công ty (không bắt buộc)">
+        </div>
+        <details class="filters" th:open="${!selectedSkills.isEmpty()}">
+        <summary>Lọc theo kỹ năng<span th:if="${!selectedSkills.isEmpty()}" th:text="| (đang chọn ${selectedSkills.size()})|"></span></summary>
+        <fieldset class="chips">
+            <legend>Kỹ năng của bạn</legend>
+            <label th:each="k : ${skillOptions}">
+                <input type="checkbox" name="skill" th:value="${k}" th:checked="${selectedSkills.contains(k)}">
+                <span th:text="${k}"></span>
+            </label>
+        </fieldset>
+        </details>
+        <div class="row"><button type="submit">Tìm việc</button> <a th:href="@{/jobs}">Bỏ lọc</a></div>
+    </form>
+    <p class="muted" th:text="|${total} việc làm · bấm vào tin để xem chi tiết|"></p>
+    <p class="empty" th:if="${total == 0}">Không có tin phù hợp. Hãy bỏ bớt điều kiện lọc.</p>
+    <div class="grid">
+    <article class="job-card" th:each="job : ${jobs}">
+        <div class="person">
+            <img class="avatar" th:if="${job.company.owner.avatarFile != null}" th:src="@{/avatars/{id}(id=${job.company.owner.id})}" alt="Logo">
+            <span class="avatar blank" th:unless="${job.company.owner.avatarFile != null}">🏢</span>
+            <div class="names">
+                <h3><a class="cover" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}"></a></h3>
+                <div class="muted" th:text="${job.company.name}"></div>
+            </div>
+            <span class="badge wait" th:if="${job.fresh}">Mới</span>
+        </div>
+        <div class="salary" th:text="${job.salaryText}"></div>
+        <div class="tags">
+            <span class="badge place" th:if="${job.location}" th:text="|📍 ${job.location}|"></span>
+            <th:block th:if="${!#strings.isEmpty(job.skills)}" th:with="list=${#strings.arraySplit(job.skills, ',')}">
+                <span class="badge skill-tag" th:each="k, i : ${list}" th:if="${i.index < 3}" th:text="${#strings.trim(k)}"
+                      th:classappend="${selectedSkills.contains(#strings.trim(k))} ? 'match'"></span>
+                <span class="badge skill-tag" th:if="${#arrays.length(list) > 3}" th:text="|+${#arrays.length(list) - 3}|"></span>
+            </th:block>
+        </div>
+        <div class="highlight" th:if="${job.highlight}" th:text="|★ ${job.highlight}|"></div>
+        <div class="meta" th:if="${job.daysLeft != null}" th:text="${job.daysLeft == 0} ? '⏰ Hết hạn hôm nay' : |⏰ Còn ${job.daysLeft} ngày|"></div>
+    </article>
+    </div>
+    <div class="pager" th:if="${pages > 1}">
+        <a th:each="n : ${#numbers.sequence(1, pages)}" th:text="${n}" th:classappend="${n == page} ? 'active'"
+           th:href="@{/jobs(keyword=${keyword},category=${category},location=${location},skill=${selectedSkills},page=${n})}"></a>
+    </div>
+</div>
+<aside th:replace="~{fragments/banners :: right}"></aside>
+</div>
+</main>
+</body>
+</html>

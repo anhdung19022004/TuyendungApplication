@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tuyển Dụng Online')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="landing">
+    <header class="welcome">
+        <div>
+            <h1>Kết nối đúng người,<br>đúng việc</h1>
+            <p>Tuyển Dụng Online là nơi ứng viên tìm được công việc phù hợp và doanh nghiệp tìm được người mình cần.</p>
+            <div class="row">
+                <a class="button light" th:href="@{/register}">Tôi đang tìm việc</a>
+                <a class="button outline" th:href="@{/register(role='EMPLOYER')}">Tôi cần tuyển người</a>
+            </div>
+        </div>
+        <div class="art" aria-hidden="true">💼</div>
+    </header>
+
+    <div class="numbers">
+        <div><b th:text="${jobCount}"></b>việc làm đang mở</div>
+        <div><b th:text="${companyCount}"></b>công ty đang tuyển</div>
+        <div><b th:text="${applicationCount}"></b>lượt ứng tuyển</div>
+    </div>
+
+    <section class="band" th:if="${!#lists.isEmpty(employers)}">
+        <h2>Nhà tuyển dụng đang tuyển</h2>
+        <div class="employers-strip">
+            <div th:each="c : ${employers}">
+                <img class="avatar" th:if="${c.owner.avatarFile != null}" th:src="@{/avatars/{id}(id=${c.owner.id})}" alt="">
+                <span th:text="${c.name}"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="band candidates">
+        <h2>Dành cho ứng viên</h2>
+        <div class="features">
+            <div class="feature"><span class="icon">🔍</span><h3>Tìm việc dễ dàng</h3><p>Lọc theo vị trí, kỹ năng và khu vực.</p></div>
+            <div class="feature"><span class="icon">📄</span><h3>Nộp CV một lần bấm</h3><p>Hỗ trợ PDF, Word và ảnh.</p></div>
+            <div class="feature"><span class="icon">📨</span><h3>Theo dõi phản hồi</h3><p>Biết công ty đã chấp nhận, từ chối hay đang duyệt.</p></div>
+        </div>
+    </section>
+
+    <section class="band employers">
+        <h2>Dành cho nhà tuyển dụng</h2>
+        <div class="features">
+            <div class="feature"><span class="icon">🏢</span><h3>Giới thiệu công ty</h3><p>Cơ sở vật chất, quyền lợi và hình ảnh thực tế.</p></div>
+            <div class="feature"><span class="icon">📝</span><h3>Đăng bài tìm ứng viên</h3><p>Nêu rõ yêu cầu, kỹ năng và mức lương.</p></div>
+            <div class="feature"><span class="icon">📅</span><h3>Hẹn phỏng vấn</h3><p>Quản lý hồ sơ và gửi lịch hẹn ngay trên web.</p></div>
+        </div>
+    </section>
+
+    <section class="band steps">
+        <h2>Bắt đầu chỉ với 3 bước</h2>
+        <ol>
+            <li><b>Tạo tài khoản</b> ứng viên hoặc nhà tuyển dụng.</li>
+            <li><b>Hoàn thiện hồ sơ</b>: tải CV hoặc giới thiệu công ty.</li>
+            <li><b>Kết nối</b>: ứng tuyển, phỏng vấn và nhận kết quả.</li>
+        </ol>
+        <div class="row">
+            <a class="button" th:href="@{/register}">Đăng ký ngay</a>
+            <a th:href="@{/jobs}">Xem việc làm đang tuyển →</a>
+        </div>
+    </section>
+    <footer>Đồ án 2 · Hệ thống tuyển dụng trực tuyến · Công ty và số liệu là dữ liệu minh họa</footer>
+</main>
+</body>
+</html>

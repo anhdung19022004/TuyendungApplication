@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tài khoản')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Quản lý tài khoản</h1>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.fullName}"></td>
+                <td th:text="${u.email}"></td>
+                <td th:text="${u.role.name() == 'ADMIN' ? 'Quản trị' : (u.role.name() == 'EMPLOYER' ? 'Công ty' : 'Ứng viên')}"></td>
+                <td><span th:class="${u.enabled ? 'badge good' : 'badge bad'}" th:text="${u.enabled ? 'Hoạt động' : 'Đã khóa'}"></span></td>
+                <td th:if="${u.role.name() == 'ADMIN'}"></td>
+                <td th:unless="${u.role.name() == 'ADMIN'}">
+                    <form th:if="${u.enabled}" th:action="@{/admin/users/{id}/lock(id=${u.id})}" method="post"><button class="danger" type="submit">Khóa</button></form>
+                    <form th:unless="${u.enabled}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post"><button type="submit">Mở khóa</button></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

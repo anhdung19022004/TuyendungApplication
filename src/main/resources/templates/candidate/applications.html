@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trạng thái hồ sơ')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Trạng thái hồ sơ</h1>
+    <p class="empty" th:if="${#lists.isEmpty(applications)}">Bạn chưa ứng tuyển tin nào. <a th:href="@{/jobs}">Tìm việc</a></p>
+    <article class="item" th:each="a : ${applications}">
+        <h3 th:text="${a.job.title}"></h3>
+        <div th:text="${a.job.company.name}"></div>
+        <div>Công ty phản hồi: <span th:classappend="${a.status.badge()}" class="badge" th:text="${a.status.companyResponse()}"></span></div>
+        <div>CV: <a th:href="@{/resumes/{id}(id=${a.resume.id})}" th:text="${a.resume.fileName}"></a></div>
+        <form class="actions" th:if="${a.status.name() == 'SUBMITTED' or a.status.name() == 'REVIEWING'}"
+              th:action="@{/candidate/applications/{id}/withdraw(id=${a.id})}" method="post">
+            <button class="danger" type="submit">Rút đơn</button>
+        </form>
+    </article>
+</main>
+</body>
+</html>

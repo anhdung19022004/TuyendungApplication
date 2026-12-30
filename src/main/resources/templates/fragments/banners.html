@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="banner left" th:fragment="left">
+    <div class="promo">
+        <div class="icon">🚀</div>
+        <b>Nộp hồ sơ chỉ trong vài bước</b>
+        <p>Tải CV lên một lần, dùng cho mọi tin.</p>
+        <a class="button light" th:if="${me == null}" th:href="@{/register}">Tạo tài khoản</a>
+        <a class="button light" th:if="${me != null and me.role.name() == 'CANDIDATE'}" th:href="@{/candidate/resumes}">Tải CV lên</a>
+    </div>
+    <div class="box">
+        <b>🔥 Kỹ năng tuyển nhiều</b>
+        <a class="skill" th:each="s : ${hotSkills}" th:href="@{/jobs(skill=${s})}" th:text="${s}"></a>
+    </div>
+</aside>
+<aside class="banner right" th:fragment="right">
+    <div class="box">
+        <b>🏆 Công ty được quan tâm</b>
+        <a class="company" th:each="c : ${featured}" th:href="@{/jobs(keyword=${c.name})}">
+            <img class="avatar small" th:if="${c.owner.avatarFile != null}" th:src="@{/avatars/{id}(id=${c.owner.id})}" alt="">
+            <span th:text="${c.name}"></span>
+        </a>
+    </div>
+    <div class="promo green">
+        <div class="icon">💼</div>
+        <b>Bạn cần tuyển người?</b>
+        <p>Đăng tin và quản lý hồ sơ tại một nơi.</p>
+        <a class="button light" th:if="${me == null}" th:href="@{/register(role='EMPLOYER')}">Đăng ký tuyển dụng</a>
+    </div>
+</aside>
+</body>
+</html>

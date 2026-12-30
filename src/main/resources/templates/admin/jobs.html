@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Duyệt tin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Tin chờ duyệt</h1>
+    <p th:if="${#lists.isEmpty(jobs)}">Không có tin nào chờ duyệt.</p>
+    <article class="item" th:each="job : ${jobs}">
+        <h3><a th:href="@{/admin/jobs/{id}(id=${job.id})}" th:text="${job.title}"></a></h3>
+        <div th:text="${job.company.name}"></div>
+        <div class="row">
+            <form th:action="@{/admin/jobs/{id}/approve(id=${job.id})}" method="post"><button type="submit">Duyệt</button></form>
+            <form th:action="@{/admin/jobs/{id}/reject(id=${job.id})}" method="post"><button type="submit">Từ chối</button></form>
+        </div>
+    </article>
+</main>
+</body>
+</html>

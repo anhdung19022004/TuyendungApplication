@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tin tuyển dụng')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Bài tìm ứng viên</h1>
+    <form class="card" th:action="@{${action}}" th:object="${form}" method="post">
+        <label>Vị trí cần tuyển <input type="text" th:field="*{title}" placeholder="Ví dụ: Lập trình viên Java"></label>
+        <p class="error" th:errors="*{title}"></p>
+        <label>Điểm nổi bật muốn khoe với ứng viên
+            <input type="text" th:field="*{highlight}" maxlength="120" placeholder="Ví dụ: Lương tháng 13, làm từ xa 1 ngày/tuần">
+        </label>
+        <p class="muted">Một câu ngắn, hiện ngay trên thẻ tin ở trang tìm việc.</p>
+        <p class="error" th:errors="*{highlight}"></p>
+        <label>Nhóm vị trí
+            <select th:field="*{category}">
+                <option value="">-- Chọn --</option>
+                <option th:each="o : ${categories}" th:value="${o}" th:text="${o}"></option>
+            </select>
+        </label>
+        <p class="error" th:errors="*{category}"></p>
+        <label>Yêu cầu ứng viên <textarea rows="6" th:field="*{requirements}" placeholder="Bằng cấp, kinh nghiệm, thái độ..."></textarea></label>
+        <p class="error" th:errors="*{requirements}"></p>
+        <fieldset class="chips">
+            <legend>Kỹ năng cần có</legend>
+            <label th:each="k : ${skillOptions}">
+                <input type="checkbox" th:field="*{skills}" th:value="${k}">
+                <span th:text="${k}"></span>
+            </label>
+        </fieldset>
+        <p class="error" th:errors="*{skills}"></p>
+        <label>Mô tả công việc <textarea rows="6" th:field="*{description}" placeholder="Ứng viên sẽ làm những gì"></textarea></label>
+        <p class="error" th:errors="*{description}"></p>
+        <label>Khu vực làm việc
+            <select th:field="*{location}">
+                <option value="">-- Chọn --</option>
+                <option th:each="o : ${regions}" th:value="${o}" th:text="${o}"></option>
+            </select>
+        </label>
+        <p class="error" th:errors="*{location}"></p>
+        <label>Lương tối thiểu (VNĐ) <input type="number" th:field="*{salaryMin}" placeholder=""></label>
+        <p class="error" th:errors="*{salaryMin}"></p>
+        <label>Lương tối đa (VNĐ) <input type="number" th:field="*{salaryMax}" placeholder=""></label>
+        <p class="error" th:errors="*{salaryMax}"></p>
+        <label>Hạn nộp hồ sơ <input type="date" th:field="*{deadline}" placeholder=""></label>
+        <p class="error" th:errors="*{deadline}"></p>
+        <button type="submit">Gửi duyệt</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${job.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="wide">
+<div th:classappend="${featured != null} ? 'with-banners'">
+<aside th:if="${featured != null}" th:replace="~{fragments/banners :: left}"></aside>
+<div>
+    <div class="panel">
+    <div class="person">
+    <img class="avatar big" th:if="${job.company.owner.avatarFile != null}" th:src="@{/avatars/{id}(id=${job.company.owner.id})}" alt="Logo công ty">
+    <div>
+    <h1 th:text="${job.title}"></h1>
+    <h3 th:text="${job.company.name}"></h3>
+    </div>
+    </div>
+        <p class="muted" th:if="${threads != null}">
+            <span class="badge wait" th:if="${job.fresh}">Mới</span>
+            <span th:if="${job.createdAt != null}" th:text="|Đăng ${job.postedAgo}|"></span>
+            · <span th:text="|👁 ${job.views} lượt xem|"></span>
+            · <span th:text="|👥 ${applicantCount} người đã ứng tuyển|"></span>
+            · <a href="#hoi-dap" th:text="|💬 ${#lists.size(threads)} câu hỏi|"></a>
+        </p>
+    <div class="facts">
+        <div><small>Mức lương</small><b th:text="${job.salaryText}"></b></div>
+        <div><small>Khu vực</small><b th:text="${job.location ?: 'Không ghi'}"></b></div>
+        <div><small>Hạn nộp</small><b th:text="${job.deadline != null ? #temporals.format(job.deadline, 'dd/MM/yyyy') : 'Không giới hạn'}"></b></div>
+    </div>
+    <div class="tags" th:if="${!#strings.isEmpty(job.skills)}">
+        <span class="badge skill-tag" th:each="k : ${#strings.arraySplit(job.skills, ',')}" th:text="${#strings.trim(k)}"></span>
+    </div>
+    <div class="highlight" th:if="${job.highlight}" th:text="|★ ${job.highlight}|"></div>
+    <p th:if="${resumes != null}"><a class="button" href="#ung-tuyen">Ứng tuyển ngay</a></p>
+    </div>
+    <details class="panel fold" open th:if="${!#strings.isEmpty(job.description)}">
+        <summary>Mô tả công việc</summary>
+        <p class="pre" th:text="${job.description}"></p>
+    </details>
+    <details class="panel fold" open th:if="${!#strings.isEmpty(job.requirements)}">
+        <summary>Yêu cầu ứng viên</summary>
+        <p class="pre" th:text="${job.requirements}"></p>
+    </details>
+    <details class="panel fold" th:if="${!#strings.isEmpty(job.company.benefits)}">
+        <summary>Quyền lợi</summary>
+        <p class="pre" th:text="${job.company.benefits}"></p>
+    </details>
+    <details class="panel fold" th:if="${!#strings.isEmpty(job.company.facilities)}">
+        <summary>Cơ sở vật chất</summary>
+        <p class="pre" th:text="${job.company.facilities}"></p>
+    </details>
+    <details class="panel fold" th:if="${!#strings.isEmpty(job.company.description)}">
+        <summary>Giới thiệu công ty</summary>
+        <p class="pre" th:text="${job.company.description}"></p>
+    </details>
+    <details class="panel fold" th:if="${!#strings.isEmpty(job.company.address)}">
+        <summary>Địa chỉ công ty</summary>
+        <p class="pre" th:text="${job.company.address}"></p>
+    </details>
+    <div class="gallery">
+        <img th:each="image : ${images}" th:src="@{/company-images/{id}(id=${image.id})}" alt="Ảnh công ty">
+    </div>
+    <div th:if="${resumes != null}" class="item" id="ung-tuyen">
+        <form th:action="@{/candidate/saved/{id}(id=${job.id})}" method="post">
+            <button type="submit" th:text="${saved ? '★ Bỏ lưu tin' : '☆ Lưu tin'}"></button>
+        </form>
+        <p th:if="${applied}">Bạn đã ứng tuyển tin này. <a th:href="@{/candidate/applications}">Xem đơn</a></p>
+        <p th:if="${!applied and #lists.isEmpty(resumes)}">Bạn cần <a th:href="@{/candidate/resumes}">tải CV lên</a> trước khi ứng tuyển.</p>
+        <form th:if="${!applied and !#lists.isEmpty(resumes)}" class="row" th:action="@{/candidate/jobs/{id}/apply(id=${job.id})}" method="post">
+            <label>Chọn CV
+                <select name="resumeId">
+                    <option th:each="cv : ${resumes}" th:value="${cv.id}" th:text="${cv.fileName}"></option>
+                </select>
+            </label>
+            <button type="submit">Ứng tuyển</button>
+        </form>
+    </div>
+    <p th:if="${#authorization == null or !#authorization.expression('isAuthenticated()')}">
+        <a class="button" th:href="@{/login}">Đăng nhập để ứng tuyển</a>
+    </p>
+    <section class="panel" id="hoi-dap" th:if="${threads != null}">
+        <h2 th:text="|💬 Hỏi đáp về tin này (${#lists.size(threads)} câu hỏi)|"></h2>
+        <p class="muted" th:if="${#lists.isEmpty(threads)}">Chưa có câu hỏi nào.</p>
+        <div class="thread" th:each="t : ${threads}">
+            <div class="person">
+                <img class="avatar" th:if="${t.question.author.avatarFile != null and #authorization != null and #authorization.expression('isAuthenticated()') and me != null and me.id == t.question.author.id}" th:src="@{/avatars/{id}(id=${t.question.author.id})}" alt="">
+                <span class="avatar blank" th:unless="${me != null and me.id == t.question.author.id and t.question.author.avatarFile != null}">👤</span>
+                <div><b th:text="${t.question.author.fullName}"></b><div class="muted" th:text="${t.question.postedAgo}"></div></div>
+            </div>
+            <div class="pre" th:text="${t.question.content}"></div>
+            <form th:if="${me != null and (me.id == t.question.author.id or me.role.name() == 'ADMIN')}" th:action="@{/comments/{id}/delete(id=${t.question.id})}" method="post">
+                <button class="link" type="submit">Xóa</button>
+            </form>
+            <div class="reply" th:each="c : ${t.replies}">
+                <b th:text="${job.company.name}"></b> <span class="badge place">Nhà tuyển dụng</span>
+                <span class="muted" th:text="${c.postedAgo}"></span>
+                <div class="pre" th:text="${c.content}"></div>
+                <form th:if="${me != null and (me.id == c.author.id or me.role.name() == 'ADMIN')}" th:action="@{/comments/{id}/delete(id=${c.id})}" method="post">
+                    <button class="link" type="submit">Xóa</button>
+                </form>
+            </div>
+            <form class="inline" th:if="${owner}" th:action="@{/jobs/{id}/comments(id=${job.id})}" method="post">
+                <input type="hidden" name="parentId" th:value="${t.question.id}">
+                <label class="grow">Trả lời <input type="text" name="content" maxlength="1000" required></label>
+                <button type="submit">Gửi</button>
+            </form>
+        </div>
+        <form th:if="${me != null and me.role.name() == 'CANDIDATE'}" th:action="@{/jobs/{id}/comments(id=${job.id})}" method="post" class="ask">
+            <label>Bạn muốn hỏi công ty điều gì? <textarea name="content" rows="3" maxlength="1000" required></textarea></label>
+            <div class="muted">Câu hỏi và họ tên của bạn hiển thị công khai.</div>
+            <button type="submit">Gửi câu hỏi</button>
+        </form>
+        <p th:if="${me == null}"><a th:href="@{/login}">Đăng nhập</a> để đặt câu hỏi.</p>
+    </section>
+</div>
+<aside th:if="${featured != null}" th:replace="~{fragments/banners :: right}"></aside>
+</div>
+</main>
+</body>
+</html>

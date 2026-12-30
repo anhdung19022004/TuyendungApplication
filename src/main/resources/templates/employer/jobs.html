@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tin đã đăng')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1 th:text="${company.name}"></h1>
+    <p><a class="button" th:href="@{/employer/jobs/new}">Đăng bài tìm ứng viên</a></p>
+    <p th:if="${#lists.isEmpty(jobs)}">Bạn chưa đăng tin nào.</p>
+    <article class="item" th:each="job : ${jobs}">
+        <h3 th:text="${job.title}"></h3>
+        <div th:switch="${job.status.name()}">Trạng thái:
+            <span th:case="'PENDING'">Chờ duyệt</span>
+            <span th:case="'OPEN'">Đang mở</span>
+            <span th:case="'REJECTED'">Bị từ chối</span>
+            <span th:case="'CLOSED'">Đã đóng</span>
+        </div>
+        <div class="row">
+            <a th:href="@{/employer/jobs/{id}/applications(id=${job.id})}">Xem ứng viên</a>
+            <a th:href="@{/employer/jobs/{id}/edit(id=${job.id})}">Sửa</a>
+            <form th:if="${job.status.name() != 'CLOSED'}" th:action="@{/employer/jobs/{id}/close(id=${job.id})}" method="post">
+                <button type="submit">Đóng tin</button>
+            </form>
+        </div>
+    </article>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tổng quan')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Tổng quan hồ sơ</h1>
+    <div class="stats">
+        <a class="stat" th:href="@{/candidate/applications}"><b th:text="${#lists.size(applications)}"></b><span>Đơn đã nộp</span></a>
+        <a class="stat" th:href="@{/candidate/applications}"><b th:text="${waiting}"></b><span>Đang chờ</span></a>
+        <a class="stat" th:href="@{/candidate/applications}"><b th:text="${accepted}"></b><span>Được nhận</span></a>
+        <a class="stat" th:href="@{/candidate/interviews}"><b th:text="${#lists.size(interviews)}"></b><span>Lời mời phỏng vấn</span></a>
+        <a class="stat" th:href="@{/candidate/saved}"><b th:text="${savedCount}"></b><span>Việc đã lưu</span></a>
+    </div>
+    <p><a class="button" th:href="@{/jobs}">Tìm việc ngay</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng ký')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <div class="auth">
+    <h1>Đăng ký</h1>
+    <form class="card" th:action="@{/register}" th:object="${form}" method="post">
+        <label>Họ tên <input type="text" th:field="*{fullName}"></label>
+        <p class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+
+        <label>Email <input type="email" th:field="*{email}"></label>
+        <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+
+        <label>Mật khẩu <input type="password" th:field="*{password}"></label>
+        <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+        <label>Bạn là
+            <select th:field="*{role}">
+                <option value="CANDIDATE">Ứng viên</option>
+                <option value="EMPLOYER">Nhà tuyển dụng</option>
+            </select>
+        </label>
+        <p class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></p>
+
+        <button type="submit">Đăng ký</button>
+    </form>
+    </div>
+</main>
+</body>
+</html>

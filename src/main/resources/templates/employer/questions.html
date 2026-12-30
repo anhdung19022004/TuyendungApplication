@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Câu hỏi ứng viên')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Câu hỏi của ứng viên</h1>
+    <p class="empty" th:if="${#lists.isEmpty(threads)}">Chưa có câu hỏi nào.</p>
+    <article class="item" th:each="t : ${threads}">
+        <div class="muted">Tin: <a th:href="@{/jobs/{id}(id=${t.question.job.id})}" th:text="${t.question.job.title}"></a></div>
+        <div><b th:text="${t.question.author.fullName}"></b> · <span class="muted" th:text="${t.question.postedAgo}"></span></div>
+        <div class="pre" th:text="${t.question.content}"></div>
+        <div class="reply" th:each="c : ${t.replies}"><b>Bạn đã trả lời:</b> <span th:text="${c.content}"></span></div>
+        <span class="badge wait" th:if="${#lists.isEmpty(t.replies)}">Chưa trả lời</span>
+        <form class="inline" th:if="${t.question.job.status.name() == 'OPEN'}" th:action="@{/jobs/{id}/comments(id=${t.question.job.id})}" method="post">
+            <input type="hidden" name="parentId" th:value="${t.question.id}">
+            <label class="grow">Trả lời <input type="text" name="content" maxlength="1000" required></label>
+            <button type="submit">Gửi</button>
+        </form>
+    </article>
+</main>
+</body>
+</html>

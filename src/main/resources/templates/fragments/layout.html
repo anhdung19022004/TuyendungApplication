@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">Tuyển dụng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:fragment="nav">
+<nav>
+    <a class="brand" th:href="@{/}">Tuyển Dụng Online</a>
+    <span class="spacer"></span>
+    <a sec:authorize="isAnonymous()" th:href="@{/}">Giới thiệu</a>
+    <a sec:authorize="isAnonymous()" th:href="@{/jobs}">Việc làm</a>
+    <a sec:authorize="isAnonymous()" th:href="@{/login}">Đăng nhập</a>
+    <a sec:authorize="isAnonymous()" th:href="@{/register}">Đăng ký</a>
+    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+        <button type="submit">Đăng xuất</button>
+    </form>
+</nav>
+<aside class="sidebar" sec:authorize="isAuthenticated()">
+    <div class="who">
+        <img class="avatar" th:if="${me != null and me.avatarFile != null}" th:src="@{/avatars/{id}(id=${me.id})}" alt="Ảnh đại diện">
+        <span class="avatar blank" th:unless="${me != null and me.avatarFile != null}">👤</span>
+        <div><b th:if="${me != null}" th:text="${me.fullName}"></b><small sec:authentication="name"></small></div>
+    </div>
+    <th:block sec:authorize="hasRole('EMPLOYER')">
+        <div class="group">Tuyển dụng</div>
+        <a th:href="@{/employer}" th:classappend="${path == '/employer'} ? 'active'">📊 Tổng quan</a>
+        <a th:href="@{/employer/jobs}" th:classappend="${path == '/employer/jobs' or (#strings.startsWith(path, '/employer/jobs/') and path != '/employer/jobs/new')} ? 'active'">📝 Bài đăng của tôi</a>
+        <a th:href="@{/employer/jobs/new}" th:classappend="${path == '/employer/jobs/new'} ? 'active'">➕ Đăng bài tìm ứng viên</a>
+        <div class="group">Ứng viên</div>
+        <a th:href="@{/employer/candidates/pending}" th:classappend="${path == '/employer/candidates/pending'} ? 'active'">⏳ Đang chờ</a>
+        <a th:href="@{/employer/candidates/accepted}" th:classappend="${path == '/employer/candidates/accepted'} ? 'active'">✅ Hồ sơ đã nhận</a>
+        <a th:href="@{/employer/candidates/rejected}" th:classappend="${path == '/employer/candidates/rejected'} ? 'active'">🚫 Hồ sơ đã bỏ qua</a>
+        <a th:href="@{/employer/interviews}" th:classappend="${path == '/employer/interviews'} ? 'active'">📅 Lịch phỏng vấn</a>
+        <a th:href="@{/employer/questions}" th:classappend="${path == '/employer/questions'} ? 'active'">💬 Câu hỏi ứng viên</a>
+        <div class="group">Thiết lập</div>
+        <a th:href="@{/employer/company}" th:classappend="${path == '/employer/company'} ? 'active'">🏢 Hồ sơ công ty</a>
+    </th:block>
+    <th:block sec:authorize="hasRole('CANDIDATE')">
+        <div class="group">Ứng viên</div>
+        <a th:href="@{/candidate}" th:classappend="${path == '/candidate'} ? 'active'">📊 Tổng quan</a>
+        <a th:href="@{/jobs}" th:classappend="${path == '/jobs'} ? 'active'">🔍 Tìm việc</a>
+        <a th:href="@{/candidate/resumes}" th:classappend="${path == '/candidate/resumes'} ? 'active'">📄 CV của tôi</a>
+        <a th:href="@{/candidate/applications}" th:classappend="${path == '/candidate/applications'} ? 'active'">📨 Trạng thái hồ sơ</a>
+        <a th:href="@{/candidate/interviews}" th:classappend="${path == '/candidate/interviews'} ? 'active'">📅 Công ty mời phỏng vấn</a>
+        <a th:href="@{/candidate/saved}" th:classappend="${path == '/candidate/saved'} ? 'active'">⭐ Việc đã lưu</a>
+    </th:block>
+    <th:block sec:authorize="hasRole('ADMIN')">
+        <div class="group">Quản trị</div>
+        <a th:href="@{/admin}" th:classappend="${path == '/admin'} ? 'active'">🗂 Duyệt tin</a>
+        <a th:href="@{/admin/users}" th:classappend="${path == '/admin/users'} ? 'active'">👥 Tài khoản</a>
+    </th:block>
+    <div class="group">Cá nhân</div>
+        <a th:href="@{/account}" th:classappend="${path == '/account'} ? 'active'">👤 Tài khoản của tôi</a>
+</aside>
+</th:block>
+</body>
+</html>

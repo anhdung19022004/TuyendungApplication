@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Công ty mời phỏng vấn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Công ty mời phỏng vấn</h1>
+    <p class="empty" th:if="${#lists.isEmpty(interviews)}">Chưa có công ty nào gửi lời mời.</p>
+    <article class="item" th:each="i : ${interviews}">
+        <h3 th:text="|${i.application.job.company.name} · ${i.application.job.title}|"></h3>
+        <div>🕒 <b th:text="${#temporals.format(i.startsAt, 'HH:mm dd/MM/yyyy')}"></b></div>
+        <div th:text="|📍 ${i.place}|"></div>
+        <div class="muted" th:if="${!#strings.isEmpty(i.note)}" th:text="${i.note}"></div>
+        <div><span class="badge place" th:text="${i.response.label()}"></span></div>
+        <div>Công ty phản hồi: <span th:classappend="${i.application.status.badge()}" class="badge" th:text="${i.application.status.companyResponse()}"></span></div>
+        <div class="row actions" th:if="${i.application.status.name() == 'REVIEWING'}">
+            <form th:action="@{/candidate/interviews/{id}/respond(id=${i.id})}" method="post">
+                <input type="hidden" name="accept" value="true"><button type="submit">Xác nhận tham gia</button>
+            </form>
+            <form th:action="@{/candidate/interviews/{id}/respond(id=${i.id})}" method="post">
+                <input type="hidden" name="accept" value="false"><button class="danger" type="submit">Từ chối</button>
+            </form>
+        </div>
+    </article>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CV của tôi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>CV của tôi</h1>
+    <p class="error" th:if="${resumeError}" th:text="${resumeError}"></p>
+    <article class="item" th:each="cv : ${resumes}">
+        <a th:href="@{/resumes/{id}(id=${cv.id})}" th:text="|📄 ${cv.fileName}|"></a>
+    </article>
+    <h2>Tải CV mới</h2>
+    <form class="card" th:action="@{/candidate/resumes}" method="post" enctype="multipart/form-data">
+        <label>File PDF, DOC, DOCX, JPG hoặc PNG, tối đa 5MB <input type="file" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required></label>
+        <button type="submit">Tải lên</button>
+    </form>
+</main>
+</body>
+</html>

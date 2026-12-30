@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article class="item" th:fragment="card(a)">
+    <div class="person">
+        <img class="avatar" th:if="${a.candidate.avatarFile != null and a.status.name() != 'WITHDRAWN'}" th:src="@{/avatars/{id}(id=${a.candidate.id})}" alt="Ảnh ứng viên">
+        <span class="avatar blank" th:unless="${a.candidate.avatarFile != null and a.status.name() != 'WITHDRAWN'}">👤</span>
+        <h3 th:text="${a.candidate.fullName}"></h3>
+    </div>
+    <div class="muted" th:text="|${a.candidate.email} ${a.candidate.phone ?: ''}|"></div>
+    <div>Vị trí: <span th:text="${a.job.title}"></span></div>
+    <div>Trạng thái: <span class="badge place" th:text="${a.status.label()}"></span></div>
+    <details th:if="${a.status.name() != 'WITHDRAWN'}">
+        <summary>Xem thông tin cá nhân</summary>
+        <div th:if="${a.candidate.birthDate != null}"><b>Ngày sinh:</b> <span th:text="${#temporals.format(a.candidate.birthDate, 'dd/MM/yyyy')}"></span></div>
+        <div th:if="${!#strings.isEmpty(a.candidate.gender)}"><b>Giới tính:</b> <span class="pre" th:text="${a.candidate.gender}"></span></div>
+        <div th:if="${!#strings.isEmpty(a.candidate.address)}"><b>Nơi ở:</b> <span class="pre" th:text="${a.candidate.address}"></span></div>
+        <div th:if="${!#strings.isEmpty(a.candidate.education)}"><b>Học vấn:</b> <span class="pre" th:text="${a.candidate.education}"></span></div>
+        <div th:if="${!#strings.isEmpty(a.candidate.experience)}"><b>Kinh nghiệm:</b> <span class="pre" th:text="${a.candidate.experience}"></span></div>
+        <div th:if="${!#strings.isEmpty(a.candidate.about)}"><b>Giới thiệu:</b> <span class="pre" th:text="${a.candidate.about}"></span></div>
+    </details>
+    <div class="row actions">
+        <a th:if="${a.status.name() != 'WITHDRAWN'}" th:href="@{/resumes/{id}(id=${a.resume.id})}">📎 Tải CV</a>
+        <th:block th:each="next : ${ {'REVIEWING', 'ACCEPTED', 'REJECTED'} }">
+            <form th:if="${a.status.name() == 'SUBMITTED' ? next != 'ACCEPTED' : (a.status.name() == 'REVIEWING' and next != 'REVIEWING')}"
+                  th:action="@{/employer/applications/{id}/status(id=${a.id})}" method="post">
+                <input type="hidden" name="status" th:value="${next}">
+                <button type="submit" th:classappend="${next == 'REJECTED'} ? 'danger'"
+                        th:text="${next == 'REVIEWING' ? 'Xem xét' : (next == 'ACCEPTED' ? 'Nhận' : 'Từ chối')}"></button>
+            </form>
+        </th:block>
+    </div>
+    <details th:if="${a.status.name() == 'SUBMITTED' or a.status.name() == 'REVIEWING'}">
+        <summary>Đặt hoặc đổi lịch phỏng vấn</summary>
+        <form class="inline" th:action="@{/employer/applications/{id}/interview(id=${a.id})}" method="post">
+            <label>Thời gian <input type="datetime-local" name="startsAt" required></label>
+            <label>Địa điểm hoặc link họp <input type="text" name="place" maxlength="255" required></label>
+            <label>Ghi chú <input type="text" name="note" maxlength="1000"></label>
+            <button type="submit">Gửi lịch hẹn</button>
+        </form>
+    </details>
+</article>
+</body>
+</html>
